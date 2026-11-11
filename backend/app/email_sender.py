@@ -1,3 +1,4 @@
+import html
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -12,6 +13,9 @@ def email_sender(to_user, ip, timestamp):
 
     if sender_email is None or sender_pw is None:
         raise ValueError("EMAIL and PASSWORD environment variables must be set")
+
+    ip = html.escape(str(ip))
+    timestamp = html.escape(str(timestamp))
 
     subject = "🚨 Security Alert: You clicked a simulated phishing link"
     body = f"""
@@ -65,7 +69,8 @@ def email_sender(to_user, ip, timestamp):
         with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
             server.login(sender_email, sender_pw)
             server.sendmail(sender_email, to_user, msg.as_string())
-        print(f"Email was sent to {to_user}")
-    
+        print("Email sent")
+
     except Exception as e:
-        print("Email failed:" , e)
+        # Log the error type only; messages can contain addresses or credentials.
+        print("Email failed:", type(e).__name__)
